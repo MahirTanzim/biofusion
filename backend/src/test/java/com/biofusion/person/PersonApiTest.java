@@ -2,7 +2,8 @@ package com.biofusion.person;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -31,10 +32,13 @@ class PersonApiTest {
         }
     }
 
-    @Autowired MockMvc mvc;
+    @Autowired
+    MockMvc mvc;
 
     private ResultActions register(String ref, String name) throws Exception {
         return mvc.perform(post("/api/v1/persons")
+                .with(csrf())
+                .with(user("op").authorities(new SimpleGrantedAuthority("PERSON_WRITE")))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"externalRef":"%s","fullName":"%s"}
@@ -50,5 +54,10 @@ class PersonApiTest {
     @Test
     void blankNameIsRejected() throws Exception {
         register("T-2", " ").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void anonymousUserIsRejected() throws Exception {
+        mvc.perform(post("/api/v1/persons").with(csrf())).andExpect(status().isUnauthorized());
     }
 }

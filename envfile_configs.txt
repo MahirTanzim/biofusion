@@ -1,0 +1,5 @@
+before running backend
+$env:BIOFUSION_BOOTSTRAP_USER="enroller"
+$env:BIOFUSION_BOOTSTRAP_PASSWORD="local-test-password-1"
+$env:BIOFUSION_BOOTSTRAP_ROLE="ENROLLMENT_OPERATOR"
+./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"

@@ -1,5 +1,48 @@
+import { useEffect, useState, type FormEvent } from "react";
 import PersonPage from "./features/person/PersonPage";
+import { request } from "./shared/http";
+
+type Me = { username: string; permissions: string[] };
 
 export default function App() {
-  return <PersonPage />;
+  const [me, setMe] = useState<Me | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    request<Me>("/api/v1/auth/me").then(setMe).catch(() => {});
+  }, []);
+
+  async function login(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const body = JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)));
+    try {
+      setMe(await request<Me>("/api/v1/auth/login", { method: "POST", body }));
+      setError("");
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
+  async function logout() {
+    await request("/api/v1/auth/logout", { method: "POST" });
+    setMe(null);
+  }
+
+  if (!me) {
+    return (
+      <form onSubmit={login}>
+        <h1>BioFusion sign in</h1>
+        <input name="username" placeholder="Username" required />
+        <input name="password" type="password" placeholder="Password" required />
+        <button>Sign in</button>
+        <p role="alert">{error}</p>
+      </form>
+    );
+  }
+  return (
+    <>
+      <p>{me.username} <button onClick={logout}>Sign out</button></p>
+      <PersonPage />
+    </>
+  );
 }

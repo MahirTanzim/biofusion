@@ -11,3 +11,11 @@ spring:
     open-in-view: false
 biofusion:
   face-url: http://localhost:8000
+server:
+  servlet:
+    session:
+      timeout: 15m
+      cookie:
+        name: BIOFUSION_SESSION
+        http-only: true
+        same-site: strict
