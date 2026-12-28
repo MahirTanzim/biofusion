@@ -3,7 +3,7 @@ export async function request<T>(url: string, init: RequestInit = {}): Promise<T
   if (init.method && init.method !== "GET") {
     const csrf = await (await fetch("/api/v1/auth/csrf")).json();
     headers.set(csrf.headerName, csrf.token);
-    if (init.body) headers.set("Content-Type", "application/json");
+    if (typeof init.body === "string") headers.set("Content-Type", "application/json");
   }
   const res = await fetch(url, { ...init, headers });
   if (!res.ok) {
