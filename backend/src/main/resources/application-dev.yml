@@ -2,3 +2,4 @@ server:
   address: 127.0.0.1
 biofusion:
   simulated-matcher: true
+  sample-dir: file:../storage/samples

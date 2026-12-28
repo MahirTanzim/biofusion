@@ -15,8 +15,9 @@ spring:
       max-request-size: 6MB
 biofusion:
   face-url: http://localhost:8000
+  face-secret: ${BIOFUSION_FACE_SECRET:${FACE_SECRET:}}
   data-key: ${BIOFUSION_DATA_KEY}
-  sample-dir: ../storage/samples
+  some-property: file:../storage/samples
 server:
   servlet:
     session:

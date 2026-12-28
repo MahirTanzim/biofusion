@@ -35,6 +35,7 @@ public class AuditController {
 
     @PostMapping("/integrity-checks")
     Check verify() {
+        audit.record("AUDIT_INTEGRITY_CHECKED", null, null);
         record Row(long seq, byte[] previous, byte[] hash, byte[] computed) {}
         var rows = db.sql("SELECT *, details::text AS d FROM app.audit_event ORDER BY seq")
             .query((rs, n) -> new Row(rs.getLong("seq"), rs.getBytes("prev_hash"), rs.getBytes("hash"),

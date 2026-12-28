@@ -2,6 +2,10 @@ import { useEffect, useState, type FormEvent } from "react";
 import PersonPage from "./features/person/PersonPage";
 import { request } from "./shared/http";
 import  UsersPage  from "./features/users/UsersPage";
+import EnrollmentPage from "./features/enrollment/EnrollmentPage";
+import VerificationPage from "./features/verification/VerificationPage";
+import AuditPage from "./features/audit/AuditPage";
+import MatcherHealthPage from "./features/matching/MatcherHealthPage";
 
 type Me = { username: string; permissions: string[] };
 
@@ -45,6 +49,10 @@ export default function App() {
       <p>{me.username} <button onClick={logout}>Sign out</button></p>
       {me.permissions.includes("PERSON_READ") &&
         <PersonPage canWrite={me.permissions.includes("PERSON_WRITE")} />}
+      {me.permissions.includes("ENROLLMENT_WRITE") && <EnrollmentPage />}
+      {me.permissions.includes("VERIFY") && <VerificationPage />}
+      {me.permissions.includes("AUDIT_READ") && <AuditPage />}
+      {me.permissions.includes("MATCHER_HEALTH_READ") && <MatcherHealthPage />}
       {me.permissions.includes("USER_MANAGE") && <UsersPage />}
     </>
   );

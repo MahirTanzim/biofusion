@@ -1,6 +1,7 @@
 package com.biofusion.matching.infrastructure;
 
 import com.biofusion.matching.domain.BiometricMatcher;
+import com.biofusion.matching.domain.BiometricMatcher.CaptureDetails;
 import com.biofusion.shared.ApiException;
 import java.io.*;
 import java.security.*;
@@ -21,7 +22,8 @@ class SimulatedMatchers {
         return new BiometricMatcher() {
             public Modality modality() { return modality; }
             public Info info() { return new Info("simulated-" + modality, "1", "sha256", true); }
-            public byte[] extract(byte[] image) {
+            public boolean available() { return true; }
+            public byte[] extract(byte[] image, CaptureDetails details) {
                 try {
                     var img = ImageIO.read(new ByteArrayInputStream(image));
                     if (img.getWidth() < 100 || img.getHeight() < 100) {
@@ -31,6 +33,9 @@ class SimulatedMatchers {
                 } catch (IOException | NoSuchAlgorithmException e) {
                     throw new IllegalStateException(e);
                 }
+            }
+            public double compare(byte[] probe, byte[] reference) {
+                return java.util.Arrays.equals(probe, reference) ? 1.0 : 0.0;
             }
         };
     }

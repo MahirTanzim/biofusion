@@ -32,4 +32,15 @@ public class Encryption {
             throw new IllegalStateException(e);
         }
     }
+
+    public byte[] decrypt(byte[] ciphertext, byte[] nonce, String context) {
+        try {
+            var cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, nonce));
+            cipher.updateAAD(context.getBytes());
+            return cipher.doFinal(ciphertext);
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("Cannot decrypt biometric data", e);
+        }
+    }
 }

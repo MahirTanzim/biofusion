@@ -6,7 +6,7 @@ Learning project: thresholds are **uncalibrated**. Use synthetic data only.
 | Part | Folder | URL |
 | --- | --- | --- |
 | Spring Boot API | `backend/` | http://localhost:8080 |
-| Face matcher (FastAPI) | `face-matcher/` | http://localhost:8000/health |
+| Face matcher (FastAPI) | `face-matcher-engine/` | http://localhost:8000/health |
 | React app | `frontend/` | http://localhost:5173 |
 | PostgreSQL (Docker) | `deploy/` | localhost:5433 |
 
@@ -22,7 +22,7 @@ Open Docker Desktop first, then use three terminals.
 ```powershell
 git pull
 docker compose --env-file .env -f deploy/compose.yaml up -d db
-cd face-matcher
+cd face-matcher-engine
 .\.venv\Scripts\Activate.ps1
 uvicorn app.main:app --port 8000 --reload --env-file ../.env
 ```
@@ -45,6 +45,17 @@ Open http://localhost:5173.
 ```powershell
 docker compose --env-file .env -f deploy/compose.yaml stop
 ```
+
+## Full Compose demo
+
+Generate a local TLS certificate, then start every service:
+
+```powershell
+.\scripts\generate-certs.ps1
+docker compose --env-file .env -f deploy/compose.yaml up --build -d
+```
+
+Open https://localhost. The certificate is self-signed and is for local use only.
 
 ---
 
@@ -70,7 +81,7 @@ Do **not** run it again on a PC that already has data: a new key cannot decrypt 
 
 ### 3. Face matcher and models
 ```powershell
-cd face-matcher
+cd face-matcher-engine
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt

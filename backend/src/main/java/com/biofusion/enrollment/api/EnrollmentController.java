@@ -19,6 +19,7 @@ public class EnrollmentController {
     record Basis(@NotNull BasisType basisType, @NotBlank @Size(max = 200) String evidenceRef) {}
     record Create(@NotNull UUID legalBasisId) {}
     record Activate(@NotNull Integer version) {}
+    record Revoke(@NotBlank @Size(max = 500) String reason, @NotNull Integer version) {}
 
     private final EnrollmentService service;
 
@@ -55,4 +56,13 @@ public class EnrollmentController {
     View activate(@PathVariable UUID id, @Valid @RequestBody Activate r) {
         return service.activate(id, r.version());
     }
+
+    @PostMapping("/enrollments/{id}/revocation")
+    View revoke(@PathVariable UUID id, @Valid @RequestBody Revoke r) {
+        return service.revoke(id, r.reason(), r.version());
+    }
+
+    @PostMapping("/enrollments/{id}/deletion-requests")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    void deletion(@PathVariable UUID id) { service.requestDeletion(id); }
 }

@@ -59,3 +59,18 @@ def describe():
 async def extract(request: Request):
     template = await run_in_threadpool(embed, await request.body())
     return {"template": base64.b64encode(template).decode()}
+
+@app.post("/compare", dependencies=[Depends(authorize)])
+async def compare(request: Request):
+    body = await request.json()
+    try:
+        probe = np.frombuffer(base64.b64decode(body["probe"], validate=True), np.float32)
+        reference = np.frombuffer(base64.b64decode(body["reference"], validate=True), np.float32)
+    except (KeyError, ValueError):
+        reject("INCOMPATIBLE_TEMPLATE", "Template is invalid")
+    if probe.shape != reference.shape or probe.size == 0:
+        reject("INCOMPATIBLE_TEMPLATE", "Template dimensions do not match")
+    denominator = np.linalg.norm(probe) * np.linalg.norm(reference)
+    if denominator == 0:
+        reject("INCOMPATIBLE_TEMPLATE", "Template is empty")
+    return {"score": float(np.dot(probe, reference) / denominator)}

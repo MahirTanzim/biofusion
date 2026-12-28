@@ -3,3 +3,7 @@ $env:BIOFUSION_BOOTSTRAP_USER="enroller"
 $env:BIOFUSION_BOOTSTRAP_PASSWORD="local-test-password-1"
 $env:BIOFUSION_BOOTSTRAP_ROLE="ENROLLMENT_OPERATOR"
 ./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"
+
+
+SHA256          8F2383E4DD3CFBB4553EA8718107FC0423210DC964F9F4280604804ED2552FA4       D:\biofusion\face-matcher-engine\m...
+SHA256          0BA9FBFA01B5270C96627C4EF784DA859931E02F04419C829E83484087C34E79       D:\biofusion\face-matcher-engine\m...

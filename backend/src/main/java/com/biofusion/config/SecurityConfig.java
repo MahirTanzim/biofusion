@@ -38,11 +38,19 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/audit-events").hasAuthority("AUDIT_READ")
                 .requestMatchers(HttpMethod.POST, "/api/v1/audit-events/integrity-checks").hasAuthority("AUDIT_READ")
                 .requestMatchers("/api/v1/users/**").hasAuthority("USER_MANAGE")
+                .requestMatchers("/api/v1/policies/**").hasAuthority("POLICY_MANAGE")
+                .requestMatchers("/api/v1/matchers/health").hasAuthority("MATCHER_HEALTH_READ")
+                .requestMatchers(HttpMethod.GET, "/api/v1/verifications/**")
+                .hasAnyAuthority("HISTORY_READ_OWN", "HISTORY_READ_ALL")
                 .requestMatchers(HttpMethod.GET, "/api/v1/enrollments/*").hasAuthority("PERSON_READ")
                 .requestMatchers(HttpMethod.POST, "/api/v1/persons/*/legal-bases", "/api/v1/persons/*/enrollments",
                         "/api/v1/legal-bases/*/withdrawal", "/api/v1/enrollments/*/samples",
                         "/api/v1/enrollments/*/activation")
                 .hasAuthority("ENROLLMENT_WRITE")
+                .requestMatchers(HttpMethod.POST, "/api/v1/enrollments/*/revocation",
+                        "/api/v1/enrollments/*/deletion-requests")
+                .hasAuthority("ENROLLMENT_REVOKE")
+                .requestMatchers("/api/v1/verifications/**").hasAuthority("VERIFY")
                 .anyRequest().denyAll())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))

@@ -2,6 +2,7 @@ package com.biofusion.enrollment.application;
 
 import com.biofusion.audit.AuditRecorder;
 import com.biofusion.matching.domain.BiometricMatcher;
+import com.biofusion.matching.domain.BiometricMatcher.CaptureDetails;
 import com.biofusion.matching.domain.BiometricMatcher.Modality;
 import com.biofusion.person.application.PersonService;
 import com.biofusion.person.domain.PersonStatus;
@@ -107,7 +108,7 @@ public class EnrollmentService {
 
         byte[] template;
         try {
-            template = matcher.extract(image);   // outside any database transaction
+            template = matcher.extract(image, new CaptureDetails(finger, dpi));   // outside any database transaction
         } catch (ApiException e) {
             db.sql("UPDATE app.enrollment SET %1$s = least(%1$s + 1, 5) WHERE id = ?".formatted(counter))
                 .param(enrollmentId).update();
@@ -173,6 +174,32 @@ public class EnrollmentService {
             throw conflict("ALREADY_ACTIVE", "Another enrollment was activated");
         }
         return get(id);
+    }
+
+    public View revoke(UUID id, String reason, int version) {
+        tx.executeWithoutResult(s -> {
+            int changed = db.sql("""
+                    UPDATE app.enrollment
+                    SET status = 'REVOKED', revoked_at = now(), revoke_reason = ?,
+                        version = version + 1
+                    WHERE id = ? AND status <> 'REVOKED' AND version = ?""")
+                    .params(reason, id, version).update();
+            if (changed == 0) throw conflict("STALE_VERSION", "Enrollment is closed or stale");
+            audit.record("ENROLLMENT_REVOKED", id, reason);
+        });
+        return get(id);
+    }
+
+    public void requestDeletion(UUID id) {
+        tx.executeWithoutResult(s -> {
+            int changed = db.sql("""
+                    UPDATE app.enrollment SET deletion_requested_at = now()
+                    WHERE id = ? AND status = 'REVOKED' AND deleted_at IS NULL
+                      AND deletion_requested_at IS NULL""")
+                    .param(id).update();
+            if (changed == 0) throw conflict("NOT_REVOKED", "Enrollment is not revoked or deletion already requested");
+            audit.record("DELETION_REQUESTED", id, null);
+        });
     }
 
     private void checkOpen(UUID id) {
