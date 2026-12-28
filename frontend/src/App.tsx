@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import PersonPage from "./features/person/PersonPage";
 import { request } from "./shared/http";
+import  UsersPage  from "./features/users/UsersPage";
 
 type Me = { username: string; permissions: string[] };
 
@@ -9,7 +10,7 @@ export default function App() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    request<Me>("/api/v1/auth/me").then(setMe).catch(() => {});
+    request<Me>("/api/v1/auth/me").then(setMe).catch(() => { });
   }, []);
 
   async function login(e: FormEvent<HTMLFormElement>) {
@@ -42,7 +43,9 @@ export default function App() {
   return (
     <>
       <p>{me.username} <button onClick={logout}>Sign out</button></p>
-      <PersonPage />
+      {me.permissions.includes("PERSON_READ") &&
+        <PersonPage canWrite={me.permissions.includes("PERSON_WRITE")} />}
+      {me.permissions.includes("USER_MANAGE") && <UsersPage />}
     </>
   );
 }

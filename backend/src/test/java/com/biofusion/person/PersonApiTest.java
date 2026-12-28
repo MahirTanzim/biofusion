@@ -11,7 +11,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.*;
-import org.springframework.http.MediaType;
+import org.springframework.http.MediaType;  
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -38,7 +38,7 @@ class PersonApiTest {
     private ResultActions register(String ref, String name) throws Exception {
         return mvc.perform(post("/api/v1/persons")
                 .with(csrf())
-                .with(user("op").authorities(new SimpleGrantedAuthority("PERSON_WRITE")))
+                .with(user(users.loadUserByUsername("op")))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"externalRef":"%s","fullName":"%s"}
@@ -59,5 +59,21 @@ class PersonApiTest {
     @Test
     void anonymousUserIsRejected() throws Exception {
         mvc.perform(post("/api/v1/persons").with(csrf())).andExpect(status().isUnauthorized());
+    }
+
+    @Autowired
+    org.springframework.jdbc.core.simple.JdbcClient db;
+    @Autowired
+    com.biofusion.iam.infrastructure.DbUserDetailsService users;
+
+    @org.junit.jupiter.api.BeforeEach
+    void createOperator() {
+        db.sql("""
+                INSERT INTO app.app_user (id, username, password_hash)
+                VALUES (gen_random_uuid(), 'op', 'unused') ON CONFLICT DO NOTHING""").update();
+        db.sql("""
+                INSERT INTO app.user_role
+                SELECT id, 'ENROLLMENT_OPERATOR' FROM app.app_user WHERE username = 'op'
+                ON CONFLICT DO NOTHING""").update();
     }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { registerPerson, searchPersons, type Person } from "./api";
 
-export default function PersonPage() {
+export default function PersonPage({ canWrite }: { canWrite: boolean }) {
   const [people, setPeople] = useState<Person[]>([]);
   const [query, setQuery] = useState("");
   const [ref, setRef] = useState("");
@@ -33,11 +33,13 @@ export default function PersonPage() {
   return (
     <main>
       <h1>People</h1>
-      <form onSubmit={submit}>
-        <input placeholder="External reference" value={ref} onChange={(e) => setRef(e.target.value)} required />
-        <input placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} required />
-        <button>Register</button>
-      </form>
+      {canWrite && (
+        <form onSubmit={submit}>
+          <input placeholder="External reference" value={ref} onChange={(e) => setRef(e.target.value)} required />
+          <input placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} required />
+          <button>Register</button>
+        </form>
+      )}
       <p role="status">{message}</p>
       <input placeholder="Search by name" value={query} onChange={(e) => setQuery(e.target.value)} />
       <ul>

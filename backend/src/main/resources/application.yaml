@@ -9,8 +9,14 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
 biofusion:
   face-url: http://localhost:8000
+  data-key: ${BIOFUSION_DATA_KEY}
+  sample-dir: ../storage/samples
 server:
   servlet:
     session:
